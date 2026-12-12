@@ -1,0 +1,24 @@
+{# repairapp/_messages.html #}
+{% if messages %}
+  <div class="space-y-2 mb-4">
+    {% for message in messages %}
+      {% if message.tags == 'success' %}
+        <div class="rounded-xl border border-green-200 bg-green-50 text-green-800 px-4 py-3">
+          ✅ {{ message }}
+        </div>
+      {% elif message.tags == 'error' %}
+        <div class="rounded-xl border border-red-200 bg-red-50 text-red-800 px-4 py-3">
+          ❌ {{ message }}
+        </div>
+      {% elif message.tags == 'warning' %}
+        <div class="rounded-xl border border-amber-200 bg-amber-50 text-amber-800 px-4 py-3">
+          ⚠️ {{ message }}
+        </div>
+      {% else %}
+        <div class="rounded-xl border border-blue-200 bg-blue-50 text-blue-800 px-4 py-3">
+          ℹ️ {{ message }}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>เข้าสู่ระบบ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  {% if messages %}
+  <div class="max-w-6xl mx-auto px-4 mt-4">
+    {% for message in messages %}
+      <div class="mb-2 rounded-lg border px-4 py-3
+        {% if message.tags == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-800
+        {% elif message.tags == 'error' %} bg-rose-50 border-rose-200 text-rose-800
+        {% elif message.tags == 'warning' %} bg-amber-50 border-amber-200 text-amber-800
+        {% else %} bg-gray-50 border-gray-200 text-gray-800 {% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white border rounded-2xl shadow-sm p-6 w-full max-w-md">
+    <h1 class="text-xl font-semibold mb-4">เข้าสู่ระบบ</h1>
+
+    {% if form.errors %}
+      <div class="mb-3 text-sm text-red-600">
+        ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง
+      </div>
+    {% endif %}
+
+    {% if next %}
+      {% if user.is_authenticated %}
+        <div class="mb-3 text-sm text-amber-600">
+          บัญชีของคุณไม่มีสิทธิ์เข้าหน้านั้น
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="space-y-3">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium mb-1">ชื่อผู้ใช้</label>
+        <input type="text" name="username" autofocus required
+               class="w-full border rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">รหัสผ่าน</label>
+        <input type="password" name="password" required
+               class="w-full border rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      <button class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-2.5">
+        เข้าสู่ระบบ
+      </button>
+    </form>
+
+    <div class="mt-4 text-sm flex items-center justify-between">
+      <a href="{% url 'password_reset' %}" class="text-blue-600 hover:underline">ลืมรหัสผ่าน?</a>
+      <a href="{% url 'register' %}" class="text-gray-700 hover:underline">สมัครสมาชิก</a>
+    </div>
+
+    <div class="mt-4 text-sm">
+      <a href="{% url 'index' %}" class="text-gray-600 hover:underline">⬅️ กลับหน้าแรก</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!-- repairapp/templates/repairapp/edit_request.html -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>แก้ไขรายการแจ้งซ่อม</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  {% if messages %}
+  <div class="max-w-6xl mx-auto px-4 mt-4">
+    {% for message in messages %}
+      <div class="mb-2 rounded-lg border px-4 py-3
+        {% if message.tags == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-800
+        {% elif message.tags == 'error' %} bg-rose-50 border-rose-200 text-rose-800
+        {% elif message.tags == 'warning' %} bg-amber-50 border-amber-200 text-amber-800
+        {% else %} bg-gray-50 border-gray-200 text-gray-800 {% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="max-w-3xl mx-auto px-4 py-6">
+    <h1 class="text-2xl font-bold mb-4">✏️ แก้ไขรายการ: {{ repair.title }}</h1>
+
+    {% if messages %}
+      <div class="mb-3 space-y-2">
+        {% for m in messages %}
+          <div class="px-3 py-2 rounded bg-amber-50 text-amber-800 border border-amber-200 text-sm">{{ m }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="bg-white rounded-xl border p-4 space-y-4">
+      {% csrf_token %}
+
+      <div>
+        <label class="block text-sm text-gray-700 mb-1">หัวข้อปัญหา</label>
+        <input type="text" name="title" value="{{ repair.title }}"
+               class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2" required>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-700 mb-1">รายละเอียด</label>
+        <textarea name="description" rows="4"
+                  class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2">{{ repair.description }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">อาคาร</label>
+          <select id="sel-building" class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2">
+            <option value="">-- เลือกอาคาร --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">ชั้น</label>
+          <select id="sel-floor" class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2">
+            <option value="">-- เลือกชั้น --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">ห้อง</label>
+          <select name="room_id" id="sel-room"
+                  class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2" required>
+            <option value="">-- เลือกห้อง --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">ความสำคัญ</label>
+          <select name="priority" class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2">
+            <option value="low"    {% if repair.priority == 'low' %}selected{% endif %}>ต่ำ</option>
+            <option value="normal" {% if repair.priority == 'normal' %}selected{% endif %}>ปกติ</option>
+            <option value="high"   {% if repair.priority == 'high' %}selected{% endif %}>สูง</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">กำหนดเส้นตาย (ถ้ามี)</label>
+          <input type="datetime-local" name="due_at"
+                 value="{{ repair.due_at|date:'Y-m-d\\TH:i' }}"
+                 class="w-full rounded-xl border-gray-300 focus:ring-2 focus:ring-blue-500 px-3 py-2">
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="chk-contact" name="allow_contact" value="1"
+                 {% if repair.allow_contact %}checked{% endif %}>
+          <label for="chk-contact" class="text-sm text-gray-700">อนุญาตให้ติดต่อกลับ</label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm text-gray-700 mb-1">รูปแนบ (ถ้ามี)</label>
+        {% if repair.image %}
+          <div class="mb-1 text-xs text-gray-600">มีรูปแล้ว: <a href="{{ repair.image.url }}" target="_blank" class="text-blue-600 underline">ดูรูปเดิม</a></div>
+        {% endif %}
+        <input type="file" name="image" accept="image/*" class="block text-sm">
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white">บันทึก</button>
+        <a href="{% url 'index' %}" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700">ยกเลิก</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const selB = document.getElementById('sel-building');
+    const selF = document.getElementById('sel-floor');
+    const selR = document.getElementById('sel-room');
+
+    const currentBuilding = "{{ repair.room.building|default:'' }}";
+    const currentFloor    = "{{ repair.room.floor|default:'' }}";
+    const currentRoomId   = "{{ repair.room.id|default:'' }}";
+
+    async function loadBuildings() {
+      const resp = await fetch(`/api/rooms/buildings/`);
+      const data = await resp.json();
+      (data.buildings || []).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b;
+        selB.appendChild(opt);
+      });
+      if (currentBuilding) selB.value = currentBuilding;
+    }
+
+    async function loadFloors(building) {
+      selF.innerHTML = '<option value="">-- เลือกชั้น --</option>';
+      if (!building) return;
+      const resp = await fetch(`/api/rooms/floors/?building=${encodeURIComponent(building)}`);
+      const data = await resp.json();
+      (data.floors || []).forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f; opt.textContent = f;
+        selF.appendChild(opt);
+      });
+      if (currentFloor) selF.value = currentFloor;
+    }
+
+    async function loadRooms(building, floor) {
+      selR.innerHTML = '<option value="">-- เลือกห้อง --</option>';
+      const params = new URLSearchParams();
+      if (building) params.append('building', building);
+      if (floor) params.append('floor', floor);
+      const resp = await fetch(`/api/rooms/list/?${params.toString()}`);
+      const data = await resp.json();
+      (data.rooms || []).forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = `${r.building} · ชั้น ${r.floor} · ${r.code} - ${r.name}`;
+        selR.appendChild(opt);
+      });
+      if (currentRoomId) selR.value = currentRoomId;
+    }
+
+    selB.addEventListener('change', async e => {
+      const b = e.target.value;
+      await loadFloors(b);
+      await loadRooms(b, selF.value || '');
+    });
+
+    selF.addEventListener('change', async e => {
+      const b = selB.value;
+      const f = e.target.value;
+      await loadRooms(b, f);
+    });
+
+    (async () => {
+      await loadBuildings();
+      await loadFloors(currentBuilding || selB.value);
+      await loadRooms(currentBuilding || selB.value, currentFloor || selF.value);
+    })();
+  </script>
+</body>
+</html>

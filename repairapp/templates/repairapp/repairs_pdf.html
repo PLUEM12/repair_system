@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    /* ฝังฟอนต์ไทยจาก static */
+    @font-face {
+      font-family: "THSarabunNew";
+      src: url("{% static 'fonts/THSarabunNew.ttf' %}") format("truetype");
+    }
+    @font-face {
+      font-family: "THSarabunNew";
+      font-weight: bold;
+      src: url("{% static 'fonts/THSarabunNew-Bold.ttf' %}") format("truetype");
+    }
+    @font-face {
+      font-family: "THSarabunNew";
+      font-style: italic;
+      src: url("{% static 'fonts/THSarabunNew-Italic.ttf' %}") format("truetype");
+    }
+    @font-face {
+      font-family: "THSarabunNew";
+      font-weight: bold;
+      font-style: italic;
+      src: url("{% static 'fonts/THSarabunNew-BoldItalic.ttf' %}") format("truetype");
+    }
+
+    /* บังคับใช้ฟอนต์ไทยทั้งเอกสาร */
+    @page { size: A4; margin: 18mm 14mm 18mm 14mm; }
+    body { font-family: "THSarabunNew", sans-serif; font-size: 14pt; color: #111; }
+    * { font-family: "THSarabunNew", sans-serif !important; }
+
+    h2, h3 { margin: 0; padding: 0; }
+    .header { text-align:center; margin-bottom: 10px; border-bottom: 1px solid #999; padding-bottom: 6px; }
+    .meta { font-size: 12pt; color: #444; margin-top: 4px; }
+    .small { font-size: 11pt; color: #555; }
+    .center { text-align: center; }
+    .nowrap { white-space: nowrap; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; font-size: 12pt; }
+    th { background: #f2f2f2; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>{{ org_name }}</h2>
+    <h3>{{ project_name }}</h3>
+    <div class="meta">ออกรายงานเมื่อ {{ generated_at|date:"d/m/Y H:i" }}</div>
+    {% if filters.q or filters.status or filters.priority or filters.building or filters.floor or filters.room_id %}
+      <div class="small">
+        ตัวกรอง:
+        {% if filters.q %} ค้นหา="{{ filters.q }}"{% endif %}
+        {% if filters.status %} | สถานะ={{ filters.status }}{% endif %}
+        {% if filters.priority %} | ความสำคัญ={{ filters.priority }}{% endif %}
+        {% if filters.building %} | อาคาร={{ filters.building }}{% endif %}
+        {% if filters.floor %} | ชั้น={{ filters.floor }}{% endif %}
+        {% if filters.room_id %} | ห้องID={{ filters.room_id }}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="nowrap">ผู้แจ้ง</th>
+        <th>หัวข้อ</th>
+        <th class="nowrap">อาคาร</th>
+        <th class="nowrap">ชั้น</th>
+        <th>ห้อง</th>
+        <th class="nowrap">สถานะ</th>
+        <th class="nowrap">กำหนดส่ง</th>
+        <th class="nowrap">วันที่แจ้ง</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in items %}
+      <tr>
+        <td class="nowrap">{{ r.user.username }}</td>
+        <td>{{ r.title }}</td>
+        <td>{{ r.room.building|default:"-" }}</td>
+        <td class="nowrap">{{ r.room.floor|default:"-" }}</td>
+        <td>{% if r.room %}{{ r.room.code }} - {{ r.room.name }}{% else %}-{% endif %}</td>
+        <td class="nowrap">{% if r.get_status_display %}{{ r.get_status_display }}{% else %}{{ r.status }}{% endif %}</td>
+        <td class="nowrap">{% if r.due_at %}{{ r.due_at|date:"d/m/Y H:i" }}{% else %}-{% endif %}</td>
+        <td class="nowrap">{{ r.created_at|date:"d/m/Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="center">ไม่มีข้อมูล</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+</html>
